@@ -23,6 +23,17 @@
       '<text class="gt" x="' + L + '" y="' + (H - 6) + '">' + short(points[0].x) + '</text><text class="gt" x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + short(points[points.length - 1].x) + '</text></svg>';
   }
 
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // The last 16 weeks, a column for each. Darker = more sets.
+  function calendarCard(works) {
+    const c = Coach.calendar(works, new Date(), 16), days = c.rows.reduce((a, r) => a + r.filter(x => x.sets).length, 0), top = Math.max(12, ...c.rows.map(r => Math.max(...r.map(x => x.sets))));
+    let g = '', was = '';
+    c.rows.forEach((r, x) => {
+      const m = months[Core.dateOf(r[0].t).getMonth()]; if (m !== was && x < 15) g += '<text class="gt" x="' + (x * 20 + 1) + '" y="9">' + m + '</text>'; was = m;
+      r.forEach((d, y) => { if (!d.later) g += '<rect class="day' + (d.sets ? ' on' : '') + (d.now ? ' now' : '') + '" x="' + (x * 20 + 1) + '" y="' + (y * 20 + 15) + '" width="17" height="17" rx="4"' + (d.sets ? ' fill-opacity="' + (.35 + .65 * Math.min(1, d.sets / top)).toFixed(2) + '"' : '') + '/>'; });
+    });
+    return '<section class="card"><h2>' + (c.streak > 1 ? c.streak + ' weeks in a row' : 'Your training days') + '</h2><p>' + days + (days === 1 ? ' training day' : ' training days') + ' in the last 16 weeks. Every column is a week from Monday to Sunday.</p><svg class="cal" viewBox="0 0 320 155" role="img" aria-label="' + days + ' training days in the last 16 weeks">' + g + '</svg></section>';
+  }
   function weekPart() {
     const n = C().current, w = History.workouts(UI.hist()), bloc = S().setup.bloc, now = w.filter(x => x.bloc === bloc && x.n === n), days = C().sim.weeks[n].days.length;
     const sets = now.reduce((a, x) => a + x.sets, 0), vol = now.reduce((a, x) => a + x.vol, 0);
@@ -31,8 +42,9 @@
     const best = [];
     UI.hist().filter(s => s.bloc === bloc && s.n === n && !s.cardio).forEach(s => History.records(UI.hist(), s.id, s, s.sets).forEach(r => best.push({t: s.name, s: r.what + ': ' + setT(s.sets[r.i].kg, s.sets[r.i].reps), act: 'exhistory', v: s.id})));
     return '<section class="card"><h2>Week ' + n + '</h2><div class="facts"><div><b>' + now.length + '</b>of ' + days + ' workouts</div><div><b>' + sets + '</b>sets</div><div><b>' + Math.round(vol).toLocaleString('en') + '</b>kg lifted</div></div></section>' +
+      UI.tips().map(UI.tipHtml).join('') +
       (best.length ? '<section class="card"><h2>New bests this week</h2>' + list(best) + '</section>' : '') +
-      '<section class="card"><h2>Sets per muscle</h2><p>Done and planned this week. An exercise counts half for the second muscle it trains.</p>' + (some.length ? '<div class="bars">' + some.map(k => '<div><span>' + k + '</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="pl" width="' + (m[k].plan / top * 100).toFixed(1) + '" height="10"/><rect class="dn" width="' + (m[k].done / top * 100).toFixed(1) + '" height="10"/></svg><b>' + n2(m[k].done) + ' of ' + n2(m[k].plan) + '</b></div>').join('') + '</div>' : '<p>Nothing planned this week.</p>') +
+      calendarCard(w) + '<section class="card"><h2>Sets per muscle</h2><p>Done and planned this week. An exercise counts half for the second muscle it trains.</p>' + (some.length ? '<div class="bars">' + some.map(k => '<div><span>' + k + '</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="pl" width="' + (m[k].plan / top * 100).toFixed(1) + '" height="10"/><rect class="dn" width="' + (m[k].done / top * 100).toFixed(1) + '" height="10"/></svg><b>' + n2(m[k].done) + ' of ' + n2(m[k].plan) + '</b></div>').join('') + '</div>' : '<p>Nothing planned this week.</p>') +
       (some.length && none.length ? '<p class="gap">Not trained this week: ' + none.join(', ').toLowerCase() + '.</p>' : '') + '</section>';
   }
 
@@ -64,6 +76,7 @@
       const w = p.some(x => x.e1 > 0), heavy = [].concat(...p.map(x => x.sets.map(s => ({s: s, d: x.date})))).sort((a, b) => (b.s.kg || 0) - (a.s.kg || 0) || b.s.reps - a.s.reps)[0], e = p.slice().sort((a, b) => b.e1 - a.e1)[0];
       t += '<div class="facts">' + (w ? '<div><b>' + f1(e.e1) + ' kg</b>best estimated max</div>' : '') + '<div><b>' + esc(setT(heavy.s.kg, heavy.s.reps)) + '</b>' + (w ? 'heaviest set' : 'most reps') + ', ' + short(heavy.d) + '</div></div>' +
         '<h3>' + (w ? 'Estimated max in kg' : 'Most reps in a set') + '</h3>' + chart(p.filter(x => !w || x.e1 > 0).map(x => ({x: x.date, y: w ? x.e1 : x.reps})), w ? 'kg' : 'reps', name) +
+        (w ? '<h3>What that max is worth, in kg</h3><div class="worth">' + Coach.table(e.e1).map(x => '<div><b>' + n2(x.kg) + '</b>× ' + x.reps + '</div>').join('') + '</div>' : '') +
         '<h3>Workouts</h3><ul class="hist">' + p.slice().reverse().slice(0, 30).map(x => '<li><span>' + day(x.date) + '</span><b>' + esc(x.sets.map(UI.shortT).join('  ·  ')) + '</b></li>').join('') + '</ul>';
     }
     show(t + '<button class="btn main wide" data-act="close">Close</button>', {kind: 'history'});
@@ -83,19 +96,23 @@
     const b = S().body.slice().sort((x, y) => (x.t < y.t ? -1 : 1)), z = b[b.length - 1];
     let ch = '';
     if (z) { const d = Core.dateOf(z.t); d.setDate(d.getDate() - 28); const from = b.find(x => x.t >= Core.isoOf(d)); if (from && from !== z) { const x = z.kg - from.kg; ch = Math.abs(x) < .05 ? 'The same as on ' + short(from.t) : (x > 0 ? '+' : '−') + f1(Math.abs(x)) + ' kg since ' + short(from.t); } }
-    return '<section class="card"><h2>' + (z ? f1(z.kg) + ' kg' : 'Body weight') + '</h2><p>' + (z ? day(z.t) + (ch ? '. ' + ch : '') : 'Weigh yourself now and then and see it next to your training.') + '</p>' +
+    const goal = S().prefs.goal || '', t = z && Coach.trend(b, new Date());
+    if (t) ch += (ch ? '. ' : '') + (Math.abs(t.rate) < .05 ? 'Steady over the last weeks' : (t.rate < 0 ? 'Losing ' : 'Gaining ') + Math.round(Math.abs(t.rate) * 100) / 100 + ' kg a week');
+    return '<section class="card"><h2>Your goal</h2><p>The advice in the app takes it into account.</p><div class="chips">' + [['cut', 'Lose weight'], ['', 'Stay the same'], ['build', 'Build muscle']].map(x => '<button data-act="goal" data-v="' + x[0] + '" aria-pressed="' + (goal === x[0]) + '">' + x[1] + '</button>').join('') + '</div></section>' +
+      '<section class="card"><h2>' + (z ? f1(z.kg) + ' kg' : 'Body weight') + '</h2><p>' + (z ? day(z.t) + (ch ? '. ' + ch : '') : 'Weigh yourself now and then and see it next to your training.') + '</p>' +
       '<div class="inline"><label for="bw">Today in kg<input class="field" id="bw" inputmode="decimal" autocomplete="off"></label><button class="btn main" data-act="bwsave">Save</button></div><p class="err" id="bwerr" role="alert"></p>' + (b.length ? chart(b.map(x => ({x: x.t, y: x.kg})), 'kg', 'Body weight') : '') + '</section>' +
       (b.length ? '<section class="card"><h2>All entries</h2><ul class="hist del">' + b.slice().reverse().slice(0, 60).map(x => '<li><span>' + day(x.t) + '</span><b>' + f1(x.kg) + ' kg</b><button data-act="bwdelete" data-v="' + x.t + '" aria-label="Remove ' + day(x.t) + '">✕</button></li>').join('') + '</ul></section>' : '');
   }
 
   Object.assign(acts, {
-    ppart: b => { part = b.dataset.v; shown = 15; draw(); }, exhistory: b => { const p = UI.panel; exercise(b.dataset.v || (p && p.id)); }, workout: b => workout(Number(b.dataset.v)), morelog: () => { shown += 30; draw(); },
+    ppart: b => { window.scrollTo(0, 0); part = b.dataset.v; shown = 15; draw(); }, exhistory: b => { const p = UI.panel; exercise(b.dataset.v || (p && p.id)); }, workout: b => workout(Number(b.dataset.v)), morelog: () => { shown += 30; draw(); },
     bwsave: () => {
       const v = readNum('bw');
       if (v === '' || Number.isNaN(v) || v < 25 || v > 350) { UI.$('bwerr').textContent = 'Type your weight in kg, such as 72.4.'; return; }
       const t = Core.isoOf(new Date());
       change(() => { S().body = S().body.filter(x => x.t !== t).concat([{t: t, kg: v}]); return {ok: true}; }, 'Body weight saved');
     },
+    goal: b => change(() => { S().prefs.goal = b.dataset.v; return {ok: true}; }),
     bwdelete: b => change(() => { S().body = S().body.filter(x => x.t !== b.dataset.v); return {ok: true}; }, 'Entry removed')
   });
 })();

@@ -43,7 +43,7 @@
     if (part === 'gear') h += gear();
     return h + '</div>';
   };
-  const line = L => [L.tiered ? L.tier : '', L.schemeText ? L.schemeText.replace(/x/g, '×') : '', L.style].filter(Boolean).join(' · ');
+  const line = L => [L.schemeText ? L.schemeText.replace(/x/g, '×') : '', L.style].filter(Boolean).join(' · ');
 
   function days() {
     const u = S().setup, by = C().cfg.byId;
@@ -73,8 +73,8 @@
   }
   function rules() {
     const u = S().setup;
-    return '<section class="card"><h2>Programs</h2><p>A program picks a progression for main (T1), second (T2) and small (T3) exercises.</p>' + list(u.programs.map((p, i) => ({act: 'programform', v: i, t: p[0], s: lo(p[0]) === lo(u.program) ? 'You are on this one' : p[4], on: lo(p[0]) === lo(u.program)}))) + '<button class="btn dash wide" data-act="programform" data-v="new">New program</button></section>' +
-      '<section class="card"><h2>Progressions</h2><p>How an exercise gets heavier. Change one, or make your own.</p>' + list(u.styles.map((s, i) => ({act: 'styleform', v: i, t: s[0], s: s[4]}))) + '<button class="btn dash wide" data-act="styleform" data-v="new">New progression</button></section>';
+    return '<section class="card"><h2>Progressions</h2><p>How an exercise gets heavier. Every exercise can have its own. Change one, or make your own.</p>' + list(u.styles.map((s, i) => ({act: 'styleform', v: i, t: s[0], s: s[4]}))) + '<button class="btn dash wide" data-act="styleform" data-v="new">New progression</button></section>' +
+      '<section class="card"><h2>Ready-made sets</h2><p>For exercises without a progression of their own: one choice for the whole program.</p>' + list(u.programs.map((p, i) => ({act: 'programform', v: i, t: p[0], s: lo(p[0]) === lo(u.program) ? 'You are on this one' : p[4], on: lo(p[0]) === lo(u.program)}))) + '<button class="btn dash wide" data-act="programform" data-v="new">New set</button></section>';
   }
   function gear() {
     return '<section class="card"><p>The step is how much an exercise on this equipment goes up at a time.</p>' + list(S().setup.equip.map((e, i) => ({act: 'gearform', v: i, t: e[0], s: e[1] ? 'Step ' + n2(e[1]) + ' kg' : 'No weight'}))) + '<button class="btn dash wide" data-act="gearform" data-v="new">New equipment</button></section>';
@@ -85,7 +85,7 @@
     const u = S().setup;
     form('Change this bloc', '', [
       {id: 'name', label: 'Name', type: 'text', value: S().name},
-      {id: 'program', label: 'Program', type: 'select', value: u.program, options: u.programs.map(p => [p[0], p[0]]), help: 'Exercises that follow the program change with it. One with its own progression keeps it. A new progression starts without a weight until you log.'},
+      {id: 'program', label: 'Progressions', type: 'select', value: u.program, options: u.programs.map(p => [p[0], p[0]]), help: 'Exercises that follow the program change with it. One with its own progression keeps it. A new progression starts without a weight until you log.'},
       {id: 'weeks', label: 'Weeks', type: 'int', value: u.weeks}, {id: 'first', label: 'First day', type: 'date', value: u.first, help: 'Week 1 runs to the Sunday after it.'},
       {id: 'lock', label: 'Lock finished weeks', type: 'check', value: u.lock !== false, help: 'You can still unlock one to correct a set.'}],
     [{act: 'close', t: 'Cancel'}, {act: 'blocsave', t: 'Save', main: true}]);
@@ -162,24 +162,23 @@
     form(id ? l.name : 'New exercise', '', [
       {id: 'name', label: 'Name', type: 'text', value: l.name},
       {id: 'prog', label: 'Progression', type: 'select', value: l.prog && lo(l.prog) !== 'program' ? (u.styles.find(s => lo(s[0]) === lo(l.prog)) || ['Program'])[0] : 'Program', options: [['Program', 'Follow the program (' + u.program + ')']].concat(u.styles.map(s => [s[0], s[0]]))},
-      {id: 'tier', label: 'Tier in the program', type: 'select', value: l.tier, options: [['T1', 'T1: main lift'], ['T2', 'T2: second lift'], ['T3', 'T3: small exercise']]},
+      {id: 'tier', label: 'How important', type: 'select', value: l.tier, options: [['T1', 'Main lift'], ['T2', 'Second lift'], ['T3', 'Small exercise']], help: 'Decides the suggested rest, and what stays when you are short on time.'},
       {id: 'scheme', label: 'Sets × reps', type: 'text', value: Core.shownScheme(l, st)},
       {id: 'equip', label: 'Equipment', type: 'select', value: l.equip, options: [['', 'Not filled in']].concat(u.equip.map(e => [e[0], e[0]]))},
       {id: 'inc', label: 'Step in kg', type: 'num', value: l.inc, help: 'How much it goes up at a time.'},
       {id: 'startKg', label: 'Start weight in kg', type: 'num', value: l.startKg, help: 'Used until you log this exercise. Leave it empty to find your weight in the first workout.'},
       {id: 'startTm', label: 'Training max or 1RM in kg', type: 'num', value: l.startTm}, {id: 'startStage', label: 'Start at stage', type: 'int', value: l.startStage},
       {id: 'muscle', label: 'Main muscle', type: 'select', value: m[0], options: none}, {id: 'also', label: 'Also trains (counts half)', type: 'select', value: m[1], options: none},
-      {id: 'rest', label: 'Rest after a set', type: 'select', value: isNum_(l.rest) ? l.rest : '', options: [['', 'As in settings'], [0, 'No timer']].concat([30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300, 360].map(s => [s, Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')]))},
+      {id: 'rest', label: 'Rest after a set', type: 'select', value: isNum_(l.rest) ? l.rest : '', options: [['', S().prefs.autoRest === false ? 'As in settings' : 'Suggested (' + UI.clockT(Coach.suggested(S(), id, l.tier, l.name)) + ')'], [0, 'No timer']].concat([...new Set([30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360].concat(l.rest > 0 ? [l.rest] : []))].sort((a, b) => a - b).map(s => [s, Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')]))},
       {id: 'tip', label: 'Reminder', type: 'text', value: l.tip || '', help: 'Always shown with the exercise, such as "Seat 4, narrow grip".'}],
     (id ? [{act: 'liftdelete', t: 'Remove', bad: true}] : [{act: 'close', t: 'Cancel'}]).concat([{act: 'liftsave', t: 'Save', main: true}]), {id: id, d: d, l: l, live: x => liftLive(x)});
     liftLive('');
   }
   // Fields that do not matter for the chosen progression are hidden, and the rule is spelled out.
   function liftLive(from) {
-    const p = UI.panel, S1 = Core.styleOf(S(), val('tier'), val('prog')), own = val('prog') !== 'Program';
+    const p = UI.panel, S1 = Core.styleOf(S(), val('tier'), val('prog'));
     if (!S1) return;
     const recipe = RECIPES.includes(S1.engine), wf = WF[S1.engine];
-    $('w-tier').hidden = own;
     $('w-scheme').hidden = recipe;
     $('w-startTm').hidden = !['tm', 'max', 'e1rm'].includes(wf);
     $('w-startStage').hidden = S1.engine !== 'stages';
@@ -224,8 +223,8 @@
   function programForm(b) {
     const i = b.dataset.v === 'new' ? null : Number(b.dataset.v), u = S().setup, p = i === null ? ['', u.styles[0][0], u.styles[0][0], u.styles[0][0], ''] : u.programs[i], o = u.styles.map(s => [s[0], s[0]]), fix = v => (u.styles.find(s => lo(s[0]) === lo(v)) || [''])[0];
     const cur = i !== null && lo(p[0]) === lo(u.program);
-    form(i === null ? 'New program' : p[0], cur ? 'You are on this program, so changes count from this week on.' : '', [{id: 'name', label: 'Name', type: 'text', value: p[0]}, {id: 'T1', label: 'T1: main lifts', type: 'select', value: fix(p[1]), options: o}, {id: 'T2', label: 'T2: second lifts', type: 'select', value: fix(p[2]), options: o},
-      {id: 'T3', label: 'T3: small exercises', type: 'select', value: fix(p[3]), options: o, help: 'Three times the same = no tiers.'}, {id: 'desc', label: 'What it is', type: 'text', value: p[4]}],
+    form(i === null ? 'New set' : p[0], cur ? 'You are on this one, so changes count from this week on.' : '', [{id: 'name', label: 'Name', type: 'text', value: p[0]}, {id: 'T1', label: 'Main lifts', type: 'select', value: fix(p[1]), options: o}, {id: 'T2', label: 'Second lifts', type: 'select', value: fix(p[2]), options: o},
+      {id: 'T3', label: 'Small exercises', type: 'select', value: fix(p[3]), options: o}, {id: 'desc', label: 'What it is', type: 'text', value: p[4]}],
     (i === null ? [{act: 'close', t: 'Cancel'}] : cur ? [{act: 'close', t: 'Cancel'}] : [{act: 'programdelete', t: 'Remove', bad: true}, {act: 'programuse', t: 'Switch to it'}]).concat([{act: 'programsave', t: 'Save', main: true}]), {i: i});
   }
   // The numbers inside a progression, as fields instead of a line of code.
@@ -278,7 +277,7 @@
     const f = styleRead();
     $('explain').textContent = f.bad ? f.bad : !recipe && !fits_(e, f.scheme) ? 'These sets × reps do not fit. An example that does: ' + exampleScheme_(e) + '.' : Core.explain(f, 2.5) + ' (Shown with a step of 2.5 kg.)';
   }
-  const ENGINE_LABEL_ = {stages: 'Stages: fail and move to the next stage', amrap: 'Last set as many reps as you can', linear: 'Add weight every time you pass', double: 'Add reps, then weight', triple: 'Add reps, then a set, then weight', pyramid: 'Heaviest set first, then lighter',
+  const ENGINE_LABEL_ = {adapt: 'Adaptive: follows what you lift', stages: 'Stages: fail and move to the next stage', amrap: 'Last set as many reps as you can', linear: 'Add weight every time you pass', double: 'Add reps, then weight', triple: 'Add reps, then a set, then weight', pyramid: 'Heaviest set first, then lighter',
     fixed: 'Never changes by itself', wave531: '5/3/1 waves of 4 weeks', nsuns: 'nSuns: nine sets, fast jumps', smolov: 'Smolov Jr: 3 hard weeks and a test', block: 'Phases of several weeks', texas: 'Texas Method: volume, light, intensity', madcow: 'Madcow: heavy, light, medium',
     hlm: 'Heavy, light and medium days', rpe: 'By effort: a top set and lighter sets', rpedouble: 'Add reps, then weight, with an effort limit'};
 

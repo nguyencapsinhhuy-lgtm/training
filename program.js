@@ -11,6 +11,13 @@
     state.prefs = Object.assign({rest: 120, sound: true, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25]}, state.prefs);
     ['past', 'body'].forEach(k => { if (!Array.isArray(state[k])) state[k] = []; });
     if (!state.times || typeof state.times !== 'object') state.times = {};
+    // short: workouts made shorter; hush: advice you closed.
+    ['short', 'hush'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    if ((state.v || 1) < 2) {
+      const u = state.setup, has = l => l.some(x => lo(x[0]) === lo(ADAPT));
+      if (u && Array.isArray(u.styles) && Array.isArray(u.programs)) { if (!has(u.styles)) { u.styles.unshift(clone_(STYLE_PRESETS[0])); if (!has(u.programs)) u.programs.unshift(clone_(PROGRAM_PRESETS[0])); } }
+      state.v = 2;
+    }
     return state;
   }
 
@@ -261,7 +268,7 @@
     state.weeks[n].ops = state.weeks[n].ops.concat([d ? {t: 'style', scope: 'day', d: d, style: style} : {t: 'style', scope: 'week', style: style}]);
     return yes();
   }
-  function resetWeek(state, n) { state.weeks[n].ops = []; return yes(); }
+  function resetWeek(state, n) { state.weeks[n].ops = []; Object.keys(state.short || {}).forEach(k => { if (k.split('|')[0] === String(n)) delete state.short[k]; }); return yes(); }
 
   // ---- the next bloc: every weight, stage and rep count carries on; the finished one goes into the history.
   function nextBloc(state, C, f) {
@@ -273,7 +280,7 @@
       const st = C.sim.states[l.id];
       if (st) { l.carry = JSON.stringify(Object.assign({}, st, {last: C.sim.lastLogs[l.id] || null})); l.startKg = l.startTm = l.startStage = null; }
     });
-    state.weeks = {}; state.times = {};
+    state.weeks = {}; state.times = {}; state.short = {};
     u.bloc = (u.bloc || 1) + 1; u.first = f.first; u.weeks = f.weeks;
     return yes();
   }
@@ -287,7 +294,8 @@
         if (!id[n]) {
           const x = Lib.byName[n.toLowerCase()], e = EQUIP_PRESETS.find(q => q[0] === x.equip);
           id[n] = 'L' + (st.setup.lifts.length + 1);
-          st.setup.lifts.push({id: id[n], name: n, tier: x.tier, prog: 'Program', scheme: '', equip: x.equip, inc: e[1], startKg: e[1] === 0 ? 0 : null, startTm: null, startStage: null, carry: '', memo: '', muscle: x.muscle, also: x.also});
+          const own = (f.program || t.program) === ADAPT ? {T1: '3x5-8', T3: '3x10-15'}[x.tier] : '';
+          st.setup.lifts.push({id: id[n], name: n, tier: x.tier, prog: 'Program', scheme: own || '', equip: x.equip, inc: e[1], startKg: e[1] === 0 ? 0 : null, startTm: null, startStage: null, carry: '', memo: own ? JSON.stringify({[ADAPT]: own}) : '', muscle: x.muscle, also: x.also});
         }
         return id[n];
       })});

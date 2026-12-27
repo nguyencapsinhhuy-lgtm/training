@@ -189,3 +189,59 @@ label { display: block; font-size: 14px; color: var(--soft); }
 .steps li { margin-top: 8px; }
 .steps a { color: var(--go-ink); font-weight: 600; }
 .hello .card { margin-top: 24px; text-align: left; }
+
+/* ------------------------------------------------ version 2: movement, touch and the new parts */
+:root { --ease: cubic-bezier(.2, .8, .2, 1); }
+body, main { overflow-x: clip; }
+button { user-select: none; -webkit-user-select: none; }
+.btn, .tick, .what, .days button, .seg button, .chips button, .step button, .menu, .arrow, .sq, .link { transition: transform .16s var(--ease), background-color .16s, color .16s, border-color .16s; }
+.btn:active, .tick:active, .days button:active, .seg button:active, .chips button:active, .step button:active, .menu:active, .arrow:active, .sq:active { transform: scale(.95); }
+.what:active, .folded:active { transform: scale(.985); }
+.list button:active, .grow:active { background: var(--well); }
+.set.next .what { box-shadow: inset 0 0 0 2px var(--go); }
+
+/* the panel slides in and out */
+#sheet { transition: transform .26s var(--ease), display .26s allow-discrete; }
+#sheet[hidden] { transform: translateY(100%); pointer-events: none; }
+#shade { transition: opacity .22s, display .22s allow-discrete; }
+#shade[hidden] { opacity: 0; pointer-events: none; }
+@starting-style { #sheet:not([hidden]) { transform: translateY(100%); } #shade:not([hidden]) { opacity: 0; } }
+#sheet::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: -8px auto 12px; }
+#toast > span { animation: rise .2s var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* bottom bar */
+#tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; border-top: 0; transition: color .16s; }
+#tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
+#tabs [aria-current=page] { color: var(--go-ink); }
+#tabs button:active svg { transform: scale(.85); }
+
+/* rest timer */
+#rest { overflow: hidden; }
+#rest .line { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+#rest-bar { display: block; height: 100%; background: var(--go); transform-origin: left; transition: transform .25s linear; }
+#rest.over #rest-bar { background: transparent; }
+#rest .time { flex: 1; min-width: 0; text-align: left; padding: 0; }
+#rest .time b { display: block; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#rest .time small { display: block; font-size: 13px; font-weight: 400; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* how long it takes, short workouts, advice */
+.plan { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 2px 2px -8px; font-size: 15px; color: var(--soft); }
+.link { min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--go-ink); text-decoration: underline; text-underline-offset: 3px; }
+.mid { display: flex; align-items: center; }
+.advice > p { font-size: 15px; color: var(--soft); }
+.advice .row { margin-top: 10px; }
+.advice.odd, .advice.stall { background: var(--warn-soft); }
+.advice.odd h2, .advice.stall h2 { color: var(--warn); }
+.advice.odd > p, .advice.stall > p { color: var(--ink) !important; }
+.page .advice h2 { margin-bottom: 0; }
+.chips button { padding: 0 14px; }
+.chips.two button { flex: 1 1 130px; }
+.cal { display: block; width: 100%; height: auto; margin-top: 10px; }
+.day { fill: var(--well); } .day.on { fill: var(--go); } .day.now { stroke: var(--ink); stroke-width: 1.5; }
+.worth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.worth div { background: var(--well); border-radius: 10px; padding: 6px 10px; font-size: 14px; color: var(--soft); }
+.worth b { display: block; font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+#opts h3 { color: var(--soft); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

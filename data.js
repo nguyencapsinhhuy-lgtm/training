@@ -40,15 +40,27 @@ const Lib = (() => {
   }
 
   const TEMPLATES = [
-    {id: 'full', name: 'Full body, 3 days', sub: 'Every muscle three times a week. Good when time is short.', program: 'GZCLP', days: [
+    {id: 'full', name: 'Full body, 3 days', sub: 'Every muscle three times a week. Good when time is short.', program: ADAPT, days: [
       ['Barbell Squat', 'Bench Press', 'Lat Pulldown', 'Lateral Raise'], ['Deadlift', 'Overhead Press', 'Seated Cable Row', 'Tricep Pushdown'], ['Bench Press', 'Barbell Squat', 'Lat Pulldown', 'Bicep Curl']]},
-    {id: 'ul', name: 'Upper and lower, 4 days', sub: 'Two upper-body days and two lower-body days.', program: 'Hypertrophy', days: [
+    {id: 'ul', name: 'Upper and lower, 4 days', sub: 'Two upper-body days and two lower-body days.', program: ADAPT, days: [
       ['Bench Press', 'Barbell Row', 'Dumbbell Shoulder Press', 'Bicep Curl', 'Tricep Pushdown'], ['Barbell Squat', 'Romanian Deadlift', 'Leg Extension', 'Standing Calf Raise'],
       ['Incline Dumbbell Press', 'Lat Pulldown', 'Lateral Raise', 'Hammer Curl', 'Overhead Tricep Extension'], ['Leg Press', 'Hip Thrust', 'Seated Leg Curl', 'Cable Crunch']]},
-    {id: 'ppl', name: 'Push, pull, legs, 6 days', sub: 'Each of the three twice a week.', program: 'Hypertrophy', days: [
+    {id: 'ppl', name: 'Push, pull, legs, 6 days', sub: 'Each of the three twice a week.', program: ADAPT, days: [
       ['Bench Press', 'Dumbbell Shoulder Press', 'Lateral Raise', 'Tricep Pushdown'], ['Barbell Row', 'Lat Pulldown', 'Face Pull', 'Bicep Curl'], ['Barbell Squat', 'Romanian Deadlift', 'Leg Extension', 'Standing Calf Raise'],
       ['Incline Dumbbell Press', 'Machine Shoulder Press', 'Cable Fly', 'Overhead Tricep Extension'], ['Pull-up', 'Seated Cable Row', 'Reverse Pec Deck', 'Hammer Curl'], ['Leg Press', 'Hip Thrust', 'Seated Leg Curl', 'Seated Calf Raise']]},
-    {id: 'none', name: 'Empty program', sub: 'Add your own days and exercises.', program: 'Hypertrophy', days: []}
+    {id: 'two', name: 'Two days a week', sub: 'For busy weeks. Everything important in two workouts.', program: ADAPT, days: [
+      ['Barbell Squat', 'Bench Press', 'Lat Pulldown', 'Seated Leg Curl', 'Lateral Raise', 'Tricep Pushdown'], ['Romanian Deadlift', 'Overhead Press', 'Seated Cable Row', 'Leg Extension', 'Incline Dumbbell Press', 'Bicep Curl']]},
+    {id: 'arms', name: 'Arms and shoulders first, 4 days', sub: 'Extra sets for arms and shoulders, enough for the rest.', program: ADAPT, days: [
+      ['Barbell Curl', 'Close-Grip Bench Press', 'Incline Curl', 'Overhead Tricep Extension', 'Lateral Raise'], ['Leg Press', 'Seated Leg Curl', 'Leg Extension', 'Standing Calf Raise', 'Cable Crunch'],
+      ['Dumbbell Shoulder Press', 'Preacher Curl', 'Tricep Pushdown', 'Cable Lateral Raise', 'Reverse Pec Deck'], ['Bench Press', 'Lat Pulldown', 'Seated Cable Row', 'Hammer Curl', 'Skull Crusher']]},
+    {id: 'split', name: 'One part a day, 5 days', sub: 'Chest, back, legs, shoulders and arms.', program: ADAPT, days: [
+      ['Bench Press', 'Incline Dumbbell Press', 'Cable Fly', 'Dip'], ['Lat Pulldown', 'Barbell Row', 'Seated Cable Row', 'Face Pull'], ['Barbell Squat', 'Romanian Deadlift', 'Leg Press', 'Seated Leg Curl', 'Standing Calf Raise'],
+      ['Overhead Press', 'Lateral Raise', 'Reverse Pec Deck', 'Shrug'], ['Barbell Curl', 'Skull Crusher', 'Hammer Curl', 'Tricep Pushdown', 'Wrist Curl']]},
+    {id: 'machines', name: 'Machines only, 3 days', sub: 'No barbell needed. Easy to learn.', program: ADAPT, days: [
+      ['Leg Press', 'Machine Chest Press', 'Lat Pulldown', 'Cable Lateral Raise'], ['Seated Leg Curl', 'Machine Shoulder Press', 'Seated Cable Row', 'Cable Curl', 'Tricep Pushdown'], ['Leg Extension', 'Pec Deck', 'Chest-Supported Row', 'Standing Calf Raise', 'Cable Crunch']]},
+    {id: 'home', name: 'Dumbbells at home, 3 days', sub: 'Dumbbells and a pull-up bar.', program: ADAPT, days: [
+      ['Bulgarian Split Squat', 'Dumbbell Bench Press', 'Dumbbell Row', 'Lateral Raise'], ['Dumbbell Romanian Deadlift', 'Dumbbell Shoulder Press', 'Pull-up', 'Bicep Curl'], ['Walking Lunge', 'Push-up', 'Chin-up', 'Hammer Curl', 'Sit-up']]},
+    {id: 'none', name: 'Empty program', sub: 'Add your own days and exercises.', program: ADAPT, days: []}
   ];
   return {MUSCLES, EX, byName, muscles, TEMPLATES};
 })();

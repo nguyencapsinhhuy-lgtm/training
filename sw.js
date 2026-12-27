@@ -1,7 +1,7 @@
 'use strict';
 // Keeps the whole app on the phone. Raise V with every new version, so that phones pick it up.
-const V = 'training-1.1.0';
-const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'data.js', 'core.js', 'program.js', 'history.js', 'store.js', 'app.js', 'ui_program.js', 'ui_progress.js', 'merge.js', 'sync.js', 'start.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mask.png'];
+const V = 'training-2.0.0';
+const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'extra.js', 'data.js', 'core.js', 'program.js', 'history.js', 'coach.js', 'motion.js', 'store.js', 'app.js', 'ui_program.js', 'ui_progress.js', 'merge.js', 'sync.js', 'start.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mask.png'];
 
 // One file at a time, with a few tries each: a weak signal must not stop the app from being kept.
 async function get(c, f) {

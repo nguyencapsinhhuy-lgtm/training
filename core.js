@@ -145,7 +145,7 @@ const Core = (() => {
     let x;
     try { x = JSON.parse(text); } catch (e) { return no('This file is not a training backup.'); }
     if (!x || x.app !== APP_ID || !x.setup || !Array.isArray(x.setup.lifts) || !Array.isArray(x.setup.grid)) return no('This file is not a training backup.');
-    if (x.v > 1) return no('This backup comes from a newer version of the app. Update the app first.');
+    if (x.v > 2) return no('This backup comes from a newer version of the app. Update the app first.');
     if (!x.weeks || typeof x.weeks !== 'object') x.weeks = {};
     try { Core.normal(x); compute(clone_(x)); } catch (e) { return no('This backup is damaged and was not opened.'); }
     return yes({state: x});
@@ -153,7 +153,7 @@ const Core = (() => {
   const countSets = state => Object.values(state.weeks).reduce((a, w) => a + Object.values(w.slots).reduce((b, s) => b + s.logs.filter(l => isNum_(l.kg) || isNum_(l.reps)).length, 0), 0);
 
   function emptyState(name, setup) {
-    return {app: APP_ID, v: 1, name: name, setup: Object.assign({bloc: 1, lock: true, equip: clone_(EQUIP_PRESETS), styles: clone_(STYLE_PRESETS),
+    return {app: APP_ID, v: 2, name: name, setup: Object.assign({bloc: 1, lock: true, equip: clone_(EQUIP_PRESETS), styles: clone_(STYLE_PRESETS),
       programs: clone_(PROGRAM_PRESETS)}, setup), weeks: {}, past: [], times: {}, body: [], prefs: {rest: 120, sound: true, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25]}, lastBackup: 0, changed: 0};
   }
 

@@ -136,7 +136,7 @@ const Merge = (() => {
     const out = obj(b, m, t, last, {
       setup: (x, y, z, l) => obj(x, y, z, l, {lifts: rows(q => q.id, (p, q, r, k) => obj(p, q, r, k)), grid: grid, equip: name0, styles: name0, programs: name0}),
       weeks: byKey(week), past: rows(x => x.bloc + '|' + x.name, (p, q, r, k) => obj(p, q, r, k, {sessions: rows(s => [s.bloc, s.n, s.d, s.pos, s.id, !!s.cardio].join('|'))})), body: rows(x => x.t),
-      prefs: (x, y, z, l) => obj(x, y, z, l), times: (x, y, z, l) => obj(x, y, z, l), lastBackup: (x, y, z) => Math.max(y || 0, z || 0), changed: (x, y, z) => Math.max(y || 0, z || 0), line: whole
+      short: byKey((x, y, z, l) => pick(x, y, z, l)), prefs: (x, y, z, l) => obj(x, y, z, l), times: (x, y, z, l) => obj(x, y, z, l), lastBackup: (x, y, z) => Math.max(y || 0, z || 0), changed: (x, y, z) => Math.max(y || 0, z || 0), line: whole
     });
     return whole_(out, m, t);
   }

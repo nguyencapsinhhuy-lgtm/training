@@ -146,6 +146,7 @@ const Sync = (() => {
     syncoff: () => show('<h2 id="sheet-title">Unlink this device?</h2><p class="sub">Your log stays on this device, but changes no longer reach your other devices.</p><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn main" data-act="syncoffnow">Unlink</button></div>', {kind: 'unlink'}),
     syncoffnow: async () => { if (running) await running; await Store.meta('sync', null); cfg = null; state = ''; close(); toast('Unlinked. You can also delete the key on GitHub.'); UI.status(); }
   });
-  async function start() { cfg = (await Store.meta('sync')) || null; if (cfg) { if (cfg.stop) state = 'stop'; UI.status(); run(); } }
+  async function start() { cfg = (await Store.meta('sync')) || null; if (cfg && /newer version/.test(cfg.stop || '')) { cfg.stop = ''; cfg.etag = ''; await remember(); }     // this is that newer version
+    if (cfg) { if (cfg.stop) state = 'stop'; UI.status(); run(); } }
   return {start, soon, card, run, get on() { return !!cfg && !cfg.stop; }, get stopped() { return cfg && cfg.stop; }, get again() { return again; }};
 })();
