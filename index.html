@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The page may only talk to its own address: your logs cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1412">
+<title>Training</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="notices"></div>
+<main id="view" tabindex="-1"></main>
+<div id="rest" hidden></div>
+<nav id="tabs" aria-label="Screens" hidden>
+  <button data-act="tab" data-tab="workout">Workout</button>
+  <button data-act="tab" data-tab="program">Program</button>
+  <button data-act="tab" data-tab="progress">Progress</button>
+  <button data-act="tab" data-tab="data">Settings</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="shade" data-act="close" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></section>
+<input type="file" id="file" hidden>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="program.js"></script>
+<script src="history.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="ui_program.js"></script>
+<script src="ui_progress.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
