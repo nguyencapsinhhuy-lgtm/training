@@ -1,6 +1,6 @@
 'use strict';
 const UI = (() => {
-  const VERSION = '1.0';
+  const VERSION = '1.1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const n2 = x => String(Math.round(x * 100) / 100);
@@ -16,8 +16,9 @@ const UI = (() => {
   const chan = 'BroadcastChannel' in window ? new BroadcastChannel('training') : null;
   function save(quiet) {
     if (!quiet) S.changed = Date.now();   // quiet: nothing new that needs a backup
+    S.touched = Math.max(Date.now(), (S.touched || 0) + 1);
     const text = JSON.stringify(S), on = Core.isoOf(new Date());
-    saving = saving.then(() => Store.save(text, on)).then(() => { if (saveBad) { saveBad = ''; notices(); } if (chan) chan.postMessage('saved'); })
+    saving = saving.then(() => Store.save(text, on)).then(() => { if (saveBad) { saveBad = ''; notices(); } if (chan) chan.postMessage('saved'); if (UI.sync) UI.sync().soon(); })
       .catch(e => { saveBad = (e && e.message) || 'unknown'; notices(); });
     return saving;
   }
@@ -124,9 +125,9 @@ const UI = (() => {
 
   function hello() {
     return '<div class="hello"><h1>Your training, on your phone</h1>' +
-      '<p>It works without internet. What you log stays on this phone and is never sent anywhere by itself.</p>' +
+      '<p>It works without internet. What you log stays on your device. It only goes elsewhere if you link your devices to each other.</p>' +
       '<button class="btn main" data-act="pickfile">Open my program file</button>' +
-      '<button class="btn" data-act="newprogram">Make a new program</button><button class="btn plain" data-act="sample">Try it with made-up workouts</button></div>';
+      '<button class="btn" data-act="newprogram">Make a new program</button><button class="btn plain" data-act="sample">Try it with made-up workouts</button>' + (UI.sync ? UI.sync().card() : '') + '</div>';
   }
 
   function workout() {
@@ -231,12 +232,13 @@ const UI = (() => {
   function notices() {
     const a = [];
     if (saveBad) a.push(['Your last change is not saved on this phone. Free up some space, then try again.', 'resave', 'Try again']);
+    if (UI.sync && UI.sync().stopped) a.push(['This device is not syncing any more.', 'syncform', 'Fix']);
     if (newVersion) a.push(['A new version of the app is ready.', 'update', 'Update']);
     if (S && S.sample) a.push(['These are made-up workouts to try things out.', 'clearsample', 'Clear them']);
     else if (S && needsBackup()) a.push([S.lastBackup ? 'Your last backup is more than a week old.' : 'You have no backup yet.', 'backup', 'Back up']);
     $('notices').innerHTML = a.map(x => '<div class="notice"><span>' + x[0] + '</span><button data-act="' + x[1] + '">' + x[2] + '</button></div>').join('');
   }
-  const needsBackup = () => S.changed > (S.lastBackup || 0) && Date.now() - (S.lastBackup || S.started || 0) > 7 * DAY && Core.countSets(S) > 0;
+  const needsBackup = () => !(UI.sync && UI.sync().on) && S.changed > (S.lastBackup || 0) && Date.now() - (S.lastBackup || S.started || 0) > 7 * DAY && Core.countSets(S) > 0;
 
   // ------------------------------------------------------------ panel from the bottom
   let focusBack = null;
@@ -259,8 +261,11 @@ const UI = (() => {
     if (focusBack) { const el = [...document.querySelectorAll('[data-act]')].find(e => e.dataset.act === focusBack[0] && e.dataset.pos === focusBack[1] && e.dataset.i === focusBack[2]); if (el) el.focus({preventScroll: true}); }
   }
   // The phone's back button closes the panel, so closing it any other way takes that step back too.
-  function close() { if (panel) { hide(); history.back(); } }
-  window.addEventListener('popstate', hide);
+  function close() { if (panel) { hide(); history.back(); after(); } }
+  window.addEventListener('popstate', () => { hide(); after(); });
+  // Changes from another tab or device that waited for the panel to close.
+  let stale = false;
+  function after() { setTimeout(async () => { if (busy()) return; if (stale) await reread(); if (UI.sync && UI.sync().again) UI.sync().soon(200); }, 60); }
 
   const list = items => '<div class="list">' + items.map(x => '<button data-act="' + x.act + '" data-v="' + esc(x.v) + '"' + (x.on ? ' aria-current="true"' : '') + '>' + esc(x.t) + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</button>').join('') + '</div>';
   const step = (id, label, v, mode) => '<label class="lab" for="' + id + '">' + label + '</label><div class="step"><button data-act="less" data-for="' + id + '" aria-label="Less">−</button>' +
@@ -482,9 +487,9 @@ const UI = (() => {
   const ago = t => { const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
   function data() {
     const r = S.prefs.rest, sets = Core.countSets(S);
-    return '<div class="page"><h1>Backup and settings</h1>' +
+    return '<div class="page"><h1>Backup and settings</h1>' + (UI.sync ? UI.sync().card() : '') +
       '<section class="card"><h2>Backup</h2><p class="strong">' + (S.lastBackup ? 'Last backup: ' + ago(S.lastBackup) : 'No backup yet') + '</p>' +
-      '<p>Your logs exist only on this phone. If you lose it or clear Chrome\'s data, a backup is the only way to get them back.</p>' +
+      '<p>' + (UI.sync && UI.sync().on ? 'Your synced log is also in your private repository. A backup file is an extra copy.' : 'Your logs exist only on this device. If you lose it or clear Chrome\'s data, a backup is the only way to get them back.') + '</p>' +
       '<button class="btn main wide" data-act="backup">Send a backup to Drive</button><button class="btn wide" data-act="download">Save a backup on this phone</button></section>' +
       '<section class="card"><h2>Rest timer</h2><p>Starts when you log a set.</p><div class="step"><button data-act="restless" aria-label="15 seconds less">−</button>' +
       '<input value="' + (r ? Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0') : 'Off') + '" readonly aria-label="Rest time"><button data-act="restplus" aria-label="15 seconds more">+</button></div></section>' +
@@ -542,6 +547,7 @@ const UI = (() => {
   async function replace(st) {
     try { if (S) await Store.keep(JSON.stringify(S)); } catch (e) { toast('The phone could not keep a copy of what you have, so nothing was replaced.'); return; }
     S = Core.normal(st); if (!S.started) S.started = Date.now();
+    S.line = {id: Math.random().toString(36).slice(2) + Date.now().toString(36), at: Date.now()};     // syncing: this one replaces, it is not mixed with the old one
     undo = null; tab = 'workout'; work(); goToday(); stopRest(); draw(); window.scrollTo(0, 0);
     save(true);
     askToKeep();
@@ -590,7 +596,7 @@ const UI = (() => {
     copy: async b => { const t = await Store.copy(b.dataset.v); if (t) offer(t); }, replace: () => { const st = panel.state; close(); replace(st); },
     sample: () => replace(Core.sample(new Date())),
     clearsample: () => show('<h2 id="sheet-title">Clear the made-up workouts?</h2><p class="sub">You go back to the start screen, where you can open your own program file.</p><div class="row"><button class="btn" data-act="close">Not yet</button><button class="btn main" data-act="clearnow">Clear them</button></div>', {kind: 'clear'}),
-    clearnow: async () => { close(); try { await saving; await Store.clear(); S = null; C = null; stopRest(); toast(''); draw(); } catch (e) { toast('That did not work. Nothing was cleared.'); } },
+    clearnow: async () => { close(); try { await saving; await Store.clear(); S = null; C = null; stopRest(); toast(''); draw(); if (UI.sync) UI.sync().soon(); } catch (e) { toast('That did not work. Nothing was cleared.'); } },
     resave: () => save(), update: () => { if (newVersion) newVersion.postMessage('use now'); }
   };
   document.addEventListener('click', e => {
@@ -637,7 +643,25 @@ const UI = (() => {
     const was = C.current; work();
     if (!panel) { if (C.current !== was) goToday(); draw(); }
   });
-  if (chan) chan.onmessage = async () => { if (!panel) { await saving; await read(); if (S && !simWk()) goToday(); if (S && !simDay()) pickDay(); draw(); } };
+  const busy = () => !!panel || !!(document.activeElement && document.activeElement.matches('input:not([type=checkbox]):not([readonly]), select'));
+  async function reread() { stale = false; await saving; await read(); fit(); }
+  function fit() { if (S && !simWk()) goToday(); if (S && !simDay()) pickDay(); draw(); }
+  if (chan) chan.onmessage = () => { if (busy()) stale = true; else reread(); };
+  // What syncing brought in. false when something was changed here in the meantime.
+  async function apply(st, seenAt, keep) {
+    if (S && !S.sample && (S.touched || 0) > seenAt) return false;
+    if (keep && S && !S.sample) await Store.keep(JSON.stringify(S));
+    if (S && !S.sample && (S.touched || 0) > seenAt) return false;
+    const first = !S || S.sample, w = first ? 0 : C.current, b = first ? 0 : S.setup.bloc;
+    S = Core.normal(clone_(st)); undo = null; toast(''); work();
+    const text = JSON.stringify(S);
+    saving = saving.then(() => Store.save(text, Core.isoOf(new Date()))).then(() => { if (chan) chan.postMessage('saved'); });
+    if (first || C.current !== w || S.setup.bloc !== b) goToday();
+    fit();
+    await saving;
+    return true;
+  }
+  document.addEventListener('focusout', () => after());
 
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;
@@ -658,6 +682,7 @@ const UI = (() => {
     seen = Core.isoOf(new Date());
     if (S) goToday();
     draw();
+    if (UI.sync) UI.sync().start();
   }
-  return {get S() { return S; }, get C() { return C; }, get panel() { return panel; }, get week() { return week; }, $, esc, n2, kgT, setT, shortT, dates, hist, change, show, close, toast, list, step, readNum, draw, acts, replace, goToday, start, pass, plateText, ago};
+  return {get S() { return S; }, get C() { return C; }, get panel() { return panel; }, get week() { return week; }, $, esc, n2, kgT, setT, shortT, dates, hist, change, show, close, toast, list, step, readNum, draw, acts, replace, goToday, start, pass, plateText, ago, busy, apply, saved: () => saving, status: () => { notices(); if ((tab === 'data' || !S) && !busy()) draw(); }};
 })();

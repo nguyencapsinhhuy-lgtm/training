@@ -1,5 +1,5 @@
 'use strict';
-// Everything is kept in the phone's own database (IndexedDB). Nothing is sent anywhere.
+// Everything is kept in the device's own database (IndexedDB).
 const Store = (() => {
   const NAME = 'training', KEEP = 7;
   let dbp = null;
@@ -49,6 +49,8 @@ const Store = (() => {
   const keep = text => run(['copies'], 'readwrite', t => t.objectStore('copies').put(text, 'replaced'));
   const copies = () => run(['copies'], 'readonly', t => t.objectStore('copies').getAllKeys());
   const copy = k => run(['copies'], 'readonly', t => t.objectStore('copies').get(k));
-  const clear = () => run(['main', 'copies'], 'readwrite', t => { t.objectStore('main').clear(); return t.objectStore('copies').clear(); });
-  return {load, save, keep, copies, copy, clear};
+  const clear = () => run(['main', 'copies'], 'readwrite', t => { t.objectStore('main').delete('state'); return t.objectStore('copies').clear(); });
+  // Things about this device only, such as the link for syncing. Never part of a backup.
+  const meta = (k, v) => (v === undefined ? run(['main'], 'readonly', t => t.objectStore('main').get('meta-' + k)) : run(['main'], 'readwrite', t => (v === null ? t.objectStore('main').delete('meta-' + k) : t.objectStore('main').put(v, 'meta-' + k))));
+  return {load, save, keep, copies, copy, clear, meta};
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may only talk to its own address: your logs cannot be sent anywhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1ee">
@@ -38,6 +38,8 @@
 <script src="app.js"></script>
 <script src="ui_program.js"></script>
 <script src="ui_progress.js"></script>
+<script src="merge.js"></script>
+<script src="sync.js"></script>
 <script src="start.js"></script>
 </body>
 </html>
