@@ -7,8 +7,8 @@ const Motion = (() => {
   const keyOf = n => (n.nodeType === 1 ? n.getAttribute('data-k') : null);
   const alike = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && keyOf(a) === keyOf(b);
   function attrs(a, b) {
-    for (const x of [...a.attributes]) if (!b.hasAttribute(x.name) && x.name !== 'style') a.removeAttribute(x.name);
     for (const x of b.attributes) if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value);
+    if (a.attributes.length !== b.attributes.length) for (const x of [...a.attributes]) if (!b.hasAttribute(x.name) && x.name !== 'style') a.removeAttribute(x.name);
   }
   function patch(a, b) {
     if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
@@ -21,6 +21,9 @@ const Motion = (() => {
     if (a.nodeName === 'SELECT') a.value = b.value;
   }
   function kids(a, b) {
+    // Mostly the same things in the same order: then only what is in them.
+    let p = a.firstChild, q = b.firstChild; while (p && q && alike(p, q)) { p = p.nextSibling; q = q.nextSibling; }
+    if (!p && !q) { p = a.firstChild; q = b.firstChild; while (p) { const n = p.nextSibling; patch(p, q); p = n; q = q.nextSibling; } return; }
     const named = {}; for (const n of a.childNodes) { const k = keyOf(n); if (k !== null) named[k] = n; }
     let at = a.firstChild;
     for (const want of [...b.childNodes]) {

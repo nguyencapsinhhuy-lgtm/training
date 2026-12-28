@@ -76,7 +76,7 @@ const Coach = (() => {
   function insights(state, C, list, today) {
     const out = [], goal = state.prefs.goal || '', hush = state.hush || {}, kg = x => Math.round(x * 100) / 100 + ' kg';
     C.cfg.lifts.forEach(L => {
-      const p = History.series(list, L.id), z = p[p.length - 1], o = z && STEADY[L.engine] && nextOpen(C, L.id); if (!o || !z.kg) return;
+      const p = History.series(list, L.id, !!C.cfg.twins[L.name.toLowerCase()]), z = p[p.length - 1], o = z && STEADY[L.engine] && nextOpen(C, L.id); if (!o || !z.kg) return;
       const top = Math.max(...o.s.p.sets.map(x => (isNum_(x.kg) ? x.kg : 0))), at = o.s.p.sets.findIndex(x => x.kg === top), t = o.s.p.sets[at], plan = t && t.kg; if (!isNum_(plan) || plan <= 0) return;
       const where = {n: o.n, d: o.d, pos: o.pos, set: at + 1}, hit = z.sets.find(x => x.kg === z.kg);
       if (Math.abs(z.kg - plan) / Math.max(z.kg, plan) > .3) {
@@ -93,7 +93,7 @@ const Coach = (() => {
     });
     const t = goal ? trend(state.body, today) : null;
     if (t) {
-      const a = Math.abs(t.pct), say = (t.rate < 0 ? 'losing ' : 'gaining ') + r1(Math.abs(t.rate) * 10) / 10 + ' kg a week';
+      const a = Math.abs(t.pct), say = (t.rate < 0 ? 'losing ' : 'gaining ') + Math.round(Math.abs(t.rate) * 100) / 100 + ' kg a week';
       const wk = Core.isoOf(today).slice(0, 7);
       if (goal === 'cut') out.push(t.pct < -1.05 ? {key: 'fast|' + wk, kind: 'body', t: 'Your weight is dropping fast', s: 'You are ' + say + ', about ' + r1(a) + '% of your weight. Up to 1% a week is easier on your strength.'}
         : t.pct > -.2 ? {key: 'slow|' + wk, kind: 'body', t: 'Your weight is barely moving', s: 'Over the last weeks you are ' + (Math.abs(t.rate) < .05 ? 'staying the same' : say) + '. If you want to lose weight, there is no deficit yet.'}

@@ -1,7 +1,8 @@
 {
   "name": "Training",
   "short_name": "Training",
-  "description": "Log your workouts without internet.",
+  "description": "Workouts, food and body in one place, without internet.",
+  "share_target": {"action": "./", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
   "id": "./",
   "start_url": "./",
   "scope": "./",

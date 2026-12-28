@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- The page may only talk to its own address: your logs cannot be sent anywhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- The page may only talk to its own address, to GitHub (your own private repository, once linked), and for food to
+     Open Food Facts (a barcode that is not in the list) and r.jina.ai (a recipe link you paste). Nothing else can be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://api.github.com https://world.openfoodfacts.org https://r.jina.ai; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1ee">
@@ -14,17 +15,21 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="food.css">
+<link rel="stylesheet" href="wide.css">
 </head>
 <body>
-<div id="notices"></div>
-<main id="view" tabindex="-1"></main>
-<div id="rest" hidden></div>
 <nav id="tabs" aria-label="Screens" hidden>
   <button data-act="tab" data-tab="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/></svg><span>Workout</span></button>
+  <button data-act="tab" data-tab="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-5 7.400V20H9v-1.600A8 8 0 0 1 4 11zM9 8c0-1.500 1-1.500 1-3M14 8c0-1.500 1-1.500 1-3"/></svg><span>Food</span></button>
   <button data-act="tab" data-tab="program"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Program</span></button>
   <button data-act="tab" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-5 4 3 6-8"/></svg><span>Progress</span></button>
   <button data-act="tab" data-tab="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button>
+  <button class="w-help" data-act="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v11H3zM7 11h.01M11 11h.01M15 11h.01M8 15h8"/></svg><span>Shortcuts</span></button>
 </nav>
+<div id="notices"></div>
+<main id="view" tabindex="-1"></main>
+<div id="rest" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="shade" data-act="close" hidden></div>
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></section>
@@ -41,8 +46,23 @@
 <script src="app.js"></script>
 <script src="ui_program.js"></script>
 <script src="ui_progress.js"></script>
+<script src="words.js"></script>
+<script src="nutri.js"></script>
+<script src="food.js"></script>
+<script src="parse.js"></script>
+<script src="kit.js"></script>
+<script src="programs.js"></script>
+<script src="ui_diary.js"></script>
+<script src="ui_foods.js"></script>
+<script src="ui_scan.js"></script>
+<script src="ui_nutri.js"></script>
+<script src="ui_trends.js"></script>
+<script src="ui_targets.js"></script>
+<script src="ui_body.js"></script>
+<script src="ui_fast.js"></script>
 <script src="merge.js"></script>
 <script src="sync.js"></script>
+<script src="foodsync.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

@@ -95,7 +95,10 @@ label { display: block; font-size: 14px; color: var(--soft); }
 #rest.over { background: var(--go); color: var(--on-go); }
 #toast { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabs) + 14px + env(safe-area-inset-bottom)); z-index: 6; max-width: 596px; margin: 0 auto; background: var(--ink); color: var(--ground); border-radius: 12px; padding: 6px 8px 6px 16px; display: flex; align-items: center; gap: 8px; min-height: 52px; }
 #toast:empty { display: none; }
+#toast { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; } #toast.drag { cursor: grabbing; } #toast.fly { transition: transform .16s var(--ease), opacity .16s; }
 .resting #toast { bottom: calc(var(--tabs) + 86px + env(safe-area-inset-bottom)); }
+/* With a panel open the message goes above it, so it never lies on the buttons of the panel. */
+@media (max-width: 599px) { body:has(#sheet:not([hidden])) #toast { top: calc(6px + env(safe-area-inset-top)); bottom: auto; } }
 #toast span { flex: 1; font-size: 15px; }
 #toast button { min-height: 44px; padding: 0 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -207,6 +210,7 @@ button { user-select: none; -webkit-user-select: none; }
 #shade[hidden] { opacity: 0; pointer-events: none; }
 @starting-style { #sheet:not([hidden]) { transform: translateY(100%); } #shade:not([hidden]) { opacity: 0; } }
 #sheet::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: -8px auto 12px; }
+#toast .tx { flex: none; width: 44px; padding: 0; font-size: 22px; font-weight: 400; text-decoration: none; opacity: .75; }
 #toast > span { animation: rise .2s var(--ease); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
@@ -243,5 +247,7 @@ button { user-select: none; -webkit-user-select: none; }
 .worth div { background: var(--well); border-radius: 10px; padding: 6px 10px; font-size: 14px; color: var(--soft); }
 .worth b { display: block; font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
 #opts h3 { color: var(--soft); font-weight: 600; }
+
+#sheet .w-x, .days .w-ex, #tabs .w-help { display: none; }   /* only on a wide screen: see wide.css */
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

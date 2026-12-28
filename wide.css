@@ -1,0 +1,172 @@
+/* The layout on a tablet (from 600px) and a computer (from 1000px). Nothing in here touches a phone: tests/wide.py checks that. */
+
+/* the list of keys: any screen with a keyboard */
+.w-keys { margin: 4px 0 0; } .w-keys div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 38px; border-top: 1px solid var(--line); font-size: 15px; } .w-keys div:first-child { border-top: 0; } .w-keys dt { color: var(--soft); } .w-keys dd { display: flex; gap: 4px; margin: 0; }
+.w-keys kbd { min-width: 26px; padding: 2px 7px; border-radius: 7px; background: var(--well); box-shadow: inset 0 -1px 0 var(--line); font: 600 13px/20px system-ui, "Segoe UI", sans-serif; text-align: center; }
+
+/* little height, mostly because the keyboard is open: the button of a number panel stays in sight */
+@media screen and (max-height: 560px) { #sheet:has(> .step) > .row { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 1; margin: 6px -16px calc(-18px - env(safe-area-inset-bottom)); padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--card); } }
+
+@media screen and (min-width: 600px) {
+  /* --side: the bar with screens. --pad: air beside the content. --gap: air above and below a panel; a message fits in it. */
+  :root { --tabs: 0px; --side: 84px; --pad: 20px; --max: 720px; --gap: clamp(12px, 8dvh, 72px); --mid: calc(var(--side) / 2); --press: brightness(.955); }
+  /* the strip of the scroll bar stays, so nothing jumps when a panel opens; it takes the colour of what is next to it */
+  html { scrollbar-gutter: stable; background: var(--ground); } html:has(#shade:not([hidden])) { background: color-mix(in srgb, var(--ground), #0c1410 50%); }
+  body { min-height: 100dvh; padding: env(safe-area-inset-top) 0 40px var(--side); }
+  body.resting { padding-bottom: 120px; }
+  body:has(> #tabs[hidden]) { --side: 0px; }
+  #view, #notices { max-width: calc(var(--max) + 2 * var(--pad)); padding: 0 var(--pad); }
+  #notices { padding-top: 2px; }
+
+  /* the bar with screens stands at the left */
+  #tabs { top: 0; right: auto; bottom: 0; width: var(--side); flex-direction: column; justify-content: flex-start; gap: 4px; padding: 12px 8px; border-top: 0; border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: none; }
+  #tabs button { flex: none; width: 100%; max-width: none; height: 62px; border-radius: 14px; transition: background-color .16s, color .16s; }
+  #tabs [aria-current=page] { background: var(--go-soft); }
+
+  /* messages, the rest timer and the bar for chosen foods: in the middle of the content */
+  #toast, #rest, .d-bar { left: calc(var(--side) + var(--pad)); right: var(--pad); }
+  #toast { bottom: 12px; width: fit-content; min-width: min(320px, 100%); max-width: 560px; }
+  #rest { bottom: 16px; max-width: 480px; }
+  .resting #toast { bottom: 92px; }
+  .d-bar { bottom: 16px; }
+
+  /* a panel is a dialog in the middle */
+  #sheet { top: 0; bottom: 0; width: min(500px, 100vw - 32px); max-width: none; height: fit-content; max-height: min(100dvh - 2 * var(--gap), 860px); margin: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--soft) 60%, transparent) transparent; border-radius: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, .28); transition: transform .2s var(--ease), opacity .16s, display .2s allow-discrete; }
+  #sheet::before { display: none; }
+  #sheet[hidden] { opacity: 0; transform: translateY(10px) scale(.985); }
+  @starting-style { #sheet:not([hidden]) { opacity: 0; transform: translateY(10px) scale(.985); } }
+  #sheet.tall { height: min(100dvh - 2 * var(--gap), 860px); max-height: none; }
+  .tall .pc:has(> .t-dock) { min-height: calc(min(100dvh - 2 * var(--gap), 860px) - 92px); }
+  /* what you type changes how long these are: they stay the same height */
+  #sheet:not(.side):has(#opts), #sheet:not(.side):has(#found) { height: min(100dvh - 2 * var(--gap), 760px); }
+  .w-x { position: absolute; top: 9px; right: 8px; } #sheet .w-x { display: grid; } #sheet > h2 { padding-right: 40px; }
+  /* a long form uses two columns */
+  #sheet:has(.form > :nth-child(5)) { width: min(720px, 100vw - 32px); }
+  #sheet:has(.form > :nth-child(5)) .form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; align-items: start; }
+  #sheet > .row { justify-content: flex-end; }
+  /* a message must not cover a panel: it goes in the air below it */
+  body:has(#sheet:not([hidden])) #toast { left: 16px; right: 16px; bottom: 8px; }
+
+  .cal { max-width: 460px; } .hello { max-width: 540px; margin: 0 auto; }
+}
+
+/* ------------------------------------------------ enough width for a panel at the side, and for two columns in the diary */
+@media screen and (min-width: 860px) {
+  :root { --max: 840px; }
+  /* long panels stand at the right, over the full height: what you were looking at stays in sight */
+  #sheet.side { --w: 560px; left: auto; right: 0; width: min(var(--w), 100vw - var(--side)); height: 100dvh; max-height: none; margin: 0; border-radius: 20px 0 0 20px; }
+  #sheet.side[hidden] { transform: translateX(48px); }
+  @starting-style { #sheet.side:not([hidden]) { opacity: 0; transform: translateX(48px); } }
+  .side.tall .pc:has(> .t-dock) { min-height: calc(100dvh - 92px); }
+  #sheet.side:has(.s-check:not(.nophoto), .r-paper) { --w: 860px; }
+  .side .r-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; } .side .r-charts > h2 { grid-column: 1 / -1; } .side .r-paper dl { grid-template-columns: repeat(3, 1fr); } .side .r-facts { grid-template-columns: repeat(5, 1fr); }
+  body:has(#sheet.side:not([hidden])) #toast { left: calc(var(--side) + 12px); right: calc(560px + 12px); min-width: 0; }
+  html:has(#sheet.side:not([hidden])) { background: var(--card); }
+  body:has(#sheet.side:not([hidden])) #shade { opacity: .55; }
+  .side .d-tabs button { padding: 2px 4px 0; } .side .d-tabs button:first-child { margin-left: -4px; }
+
+  /* diary: the day at the left, what it comes to at the right */
+  .d-food:has(> .d-day) { display: grid; grid-template-columns: minmax(0, 1fr) var(--sum, 340px); grid-template-rows: auto 54px auto auto auto 1fr; column-gap: 20px; }
+  .d-food:has(> .d-day) > .seg { grid-area: 1 / 1 / 2 / 3; }
+  .d-food:has(> .d-day) > .d-top { grid-area: 2 / 1 / -1 / 2; align-self: start; }
+  .d-food:has(> .d-day) > .d-week { grid-area: 3 / 1; }
+  .d-food > .d-day { display: contents; }
+  .d-food .d-sum { grid-area: 2 / 2 / 5 / 3; } .d-food .d-main { grid-area: 4 / 1 / 7 / 2; min-width: 0; } .d-food .d-rest { grid-area: 5 / 2 / 7 / 3; min-width: 0; }
+  .d-food .d-usual { margin-top: 12px; }
+}
+
+/* ------------------------------------------------ a computer */
+@media screen and (min-width: 1000px) {
+  :root { --side: 180px; --pad: 20px; --max: 1240px; }
+  body { padding-bottom: 56px; } #view { padding-top: 8px; } #notices { padding-top: 6px; }
+  h1 { letter-spacing: -.01em; }
+
+  #tabs { gap: 2px; padding: 0 12px 12px; }
+  #tabs::before { content: 'Training'; flex: none; height: 72px; margin-bottom: 4px; padding-left: 46px; background: url(icon-192.png) 6px 50% / 30px no-repeat; font-size: 18px; font-weight: 700; line-height: 72px; letter-spacing: -.01em; }
+  #tabs button, #tabs .w-help { display: flex; flex-direction: row; justify-content: flex-start; gap: 12px; height: 46px; padding: 0 12px; border-radius: 12px; font-size: 15px; }
+  #tabs svg { flex: none; width: 22px; height: 22px; }
+  #tabs .w-help { margin-top: auto; font-weight: 400; font-size: 14px; }
+
+  /* parts of a screen: as wide as their words */
+  .page > .seg { width: fit-content; max-width: 100%; margin-top: 14px; padding: 4px; gap: 2px; border-radius: 14px; background: var(--well); }
+  .page > .seg button { min-height: 40px; padding: 0 20px; border-radius: 10px; }
+  .page h1 { font-size: 26px; } .page { padding-top: 14px; } .d-food > .seg { margin: 0 0 6px; }
+  .n-page > .seg, .r-per { max-width: 480px; }
+  .page .card { padding: 16px 18px; } .page .d-card { padding: 12px 14px 12px 18px; }
+  .page .card .btn { min-height: 44px; }
+  .page > .card > .btn.wide:not(.dash) { width: auto; margin-right: 8px; padding-left: 20px; padding-right: 20px; }
+
+  /* workout: the week and its days at the left, the exercises beside each other */
+  #view:has(> .top) { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: repeat(12, auto) 1fr; column-gap: 24px; align-items: start; }
+  #view > * { grid-column: 2; }
+  #view > .top { grid-area: 1 / 1 / 14 / 2; top: 0; padding: 14px 0 12px; max-height: 100dvh; overflow: hidden auto; scrollbar-width: thin; }
+  .top .week { grid-template-columns: 40px 1fr 40px; } .top .week p { font-size: 13px; white-space: nowrap; } .top .arrow { height: 44px; }
+  .top .days { flex-direction: column; margin-top: 12px; overflow: visible; }
+  .top .days button { flex: none; padding: 10px 14px 11px; border-radius: 14px; text-align: left; font-size: 16px; background: var(--card); }
+  .top .days small { margin-top: 1px; } .top .days [aria-pressed=true] { background: var(--ink); }
+  .days .w-ex { display: block; margin-top: 6px; font-size: 13px; font-style: normal; font-weight: 400; line-height: 1.4; color: var(--soft); } .days [aria-pressed=true] .w-ex { color: inherit; opacity: .8; }
+  #view > .notice:first-of-type { margin-top: 14px; } #view > #day { padding-top: 6px; }
+  #view > #day .plan { margin-bottom: -6px; }
+
+  /* program: the days beside each other, exercises and progressions in two columns. Everything is close by, so nothing has to stick. */
+  .page.p-page h1 { font-size: 26px; } .p-page { --p-bar: 0px; } .page > .p-seg { position: static; margin: 16px 0 0; }
+  .p-week { display: none; } .p-seg ~ .card { margin-top: 14px; }
+  .p-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; align-items: start; margin-top: 12px; } .p-days > .card { min-width: 0; margin: 0; }
+  .p-bal .bars { columns: 2; column-gap: 40px; } .p-bal .bars div { break-inside: avoid; }
+  #p-rows { columns: 2; column-gap: 40px; } .p-g { margin: 0; padding-top: 6px; break-inside: avoid; } #p-rows h3 { position: static; } .p-none { column-span: all; }
+  .p-ls .p-find { max-width: 460px; }
+  .p-page:has(> .card [data-act=p-sets-all]) { columns: 2; column-gap: 20px; } .p-page:has(> .card [data-act=p-sets-all]) > :not(.card) { column-span: all; } .p-page:has(> .card [data-act=p-sets-all]) > .card { margin: 0 0 14px; break-inside: avoid; } .p-page:has(> .card [data-act=p-sets-all]) > .p-seg { margin-bottom: 14px; }
+  .b-goal { gap: 6px; } .page .card .b-goal button { padding: 0; font-size: 14px; }
+
+  /* progress, this week: what you did at the left, the muscles at the right */
+  .page:has(> .b-week) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: start; }
+  .page:has(> .b-week) > * { grid-column: 1; } .page:has(> .b-week) > h1, .page:has(> .b-week) > .seg { grid-column: 1 / -1; }
+  .page > .card:has(> .bars), .page > .b-week ~ .card:last-child { grid-area: 3 / 2 / span 40 / 3; margin-bottom: -3000px; }
+  .cal { max-width: none; } .bars div { min-height: 36px; grid-template-columns: 104px 1fr 92px; }
+  /* workouts: weeks beside each other */
+  .page:has(> .b-log) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: start; } .page:has(> .b-log) > :not(.b-log) { grid-column: 1 / -1; } .page:has(> .b-log) > .btn { width: fit-content; padding: 0 28px; justify-self: center; }
+  /* exercises: the list in two columns */
+  .page > .card:not(.b-log):has(> .b-list) > .b-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; } .page > .card:not(.b-log) > .b-list button:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+
+  /* settings: two columns that stay as they are when something in them changes */
+  .page:has(#off) { columns: 2; column-gap: 20px; column-fill: balance; } .page:has(#off) > h1 { column-span: all; margin-bottom: 12px; } .page:has(#off) > .card { margin: 0 0 14px; break-inside: avoid; } .page:has(#off) > .card:has([data-act=barless]) { break-before: column; }
+  .page .card .step { max-width: 320px; }
+
+  .r-grid { columns: 2 340px; column-gap: 16px; } .r-grid > .card { margin-bottom: 16px; padding: 16px 18px; }
+  .foot { max-width: 70ch; }
+}
+
+/* the rest timer has its own place in the sidebar, where it never covers anything */
+@media screen and (min-width: 1000px) and (min-height: 600px) {
+  body.resting { padding-bottom: 56px; } .resting #toast { bottom: 12px; }
+  #rest { left: 12px; right: auto; bottom: 66px; width: calc(var(--side) - 24px); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 14px 8px 8px; }
+  #rest .time { grid-column: 1 / -1; padding: 0 8px 6px; } #rest .time b { font-size: 32px; } #rest.over .time b { font-size: 20px; } #rest .time small { white-space: normal; line-height: 1.35; margin-top: 2px; }
+  #rest button:not(.time) { min-height: 44px; padding: 0 4px; font-size: 14px; } #rest.over button:not(.time) { grid-column: 1 / -1; }
+}
+
+@media screen and (min-width: 1240px) {
+  :root { --side: 224px; --pad: 32px; --sum: 400px; }
+  #tabs { padding: 0 14px 14px; }
+  /* exercises beside each other: always in the same place, whatever you log */
+  #view > #day { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-items: stretch; }
+  #day > .plan, #day > .advice, #day > .sum, #day > [data-k=out] { grid-column: 1 / -1; }
+  #day > .card:has(> .folded) { align-self: start; }
+  #day > .btn { align-self: start; margin-top: 12px; }
+  .p-gear .list { columns: 2; column-gap: 32px; } .p-gear .list button { break-inside: avoid; }
+}
+@media screen and (min-width: 1600px) { :root { --side: 240px; --max: 1320px; --sum: 440px; } }
+
+/* ------------------------------------------------ with a mouse */
+@media screen and (min-width: 600px) and (hover: hover) and (pointer: fine) {
+  button:disabled { cursor: default; }
+  .btn:not(:disabled):hover, .what:not(:disabled):hover, .days button:hover, .page > .seg button:hover, .chips button:hover, .step button:hover, .tick:not(:disabled):hover, #rest button:hover, .d-units button:hover, .d-meals button:hover, .d-chips button:hover, .f-tiles button:hover { filter: var(--press); }
+  .btn.plain:hover, .btn.dash:hover, .menu:hover, .arrow:not(:disabled):hover, .sq:not(:disabled):hover, .pb:hover, .list button:hover, .grow:hover, .p-all:hover, .r-row:hover, .r-head:hover, button.t-row:hover, .n-item:hover, .n-srow:hover, .n-line:hover, .d-tiles button:hover, .d-times button:hover, #tabs button:not([aria-current]):hover { background: var(--well); filter: none; }
+  .list button:hover, .grow:hover, .p-all:hover, .r-row:hover, .n-item:hover, .n-srow:hover, .n-line:hover { box-shadow: -8px 0 0 var(--well), 8px 0 0 var(--well); }
+  .page > .seg button:not([aria-pressed=true]):hover { background: var(--card); filter: none; }
+  .tick:not(:disabled):hover { border-color: var(--go); } .set:not(.done) .tick:not(:disabled):hover { color: var(--go); }
+  .link:hover, .notice button:hover, #toast button:hover { text-decoration-thickness: 2px; } #tabs button:hover { color: var(--ink); } #tabs [aria-current=page]:hover { color: var(--go-ink); }
+  .field:hover, .step input:not([readonly]):hover, .t-in:hover { border-color: var(--soft); }
+  /* rows that slide under a finger wrap: a mouse cannot slide them */
+  .n-scroll, .d-meals, .b-pickrow, .p-chips { flex-wrap: wrap; overflow: visible; }
+}
+@media screen and (min-width: 600px) and (prefers-color-scheme: dark) { :root { --press: brightness(1.16); } html:has(#shade:not([hidden])) { background: color-mix(in srgb, var(--ground), #000 65%); } #sheet { box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, .5); } }

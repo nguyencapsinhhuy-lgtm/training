@@ -16,21 +16,27 @@ const Core = (() => {
     cfg.programs = {}; cfg.programList = [];
     u.programs.forEach(p => { cfg.programs[p[0].toLowerCase()] = {name: p[0], T1: p[1], T2: p[2], T3: p[3]}; cfg.programList.push(p[0]); });
     const num = v => (isNum_(v) ? v : null);
-    cfg.lifts = u.lifts.map(l => ({id: l.id, name: l.name, tier: l.tier || 'T3', prog: l.prog || '', scheme: l.scheme || '', equip: l.equip || '',
+    // The same exercise can be there more than once. The rules look exercises up by name, so for them every one has a name of its own.
+    const had = {}, call = {}; cfg.twins = {};
+    u.lifts.forEach(l => { const k = str_(l.name).toLowerCase(); if (had[k]) cfg.twins[k] = (cfg.twins[k] || [had[k]]).concat([l.id]); else had[k] = l.id; call[l.id] = had[k] === l.id ? l.name : l.name + '\u0001' + l.id; });
+    cfg.lifts = u.lifts.map(l => ({id: l.id, name: call[l.id], tier: l.tier || 'T3', prog: l.prog || '', scheme: l.scheme || '', equip: l.equip || '',
       inc: l.inc || 0, startKg: num(l.startKg), startTm: num(l.startTm), startStage: num(l.startStage), carry: l.carry || '', memoRaw: l.memo || ''}));
-    const nameOf = {}; u.lifts.forEach(l => { nameOf[l.id] = l.name; });
-    cfg.grid = u.grid.map((g, i) => ({day: i + 1, on: !!g.on, cardio: !!g.cardio, slots: g.ids.map(id => nameOf[id] || '')}));
+    cfg.grid = u.grid.map((g, i) => ({day: i + 1, on: !!g.on, cardio: !!g.cardio, slots: g.ids.map(id => call[id] || '')}));
     resolve_(cfg);
-    cfg.lifts.forEach((L, i) => { u.lifts[i].scheme = L.schemeText; u.lifts[i].memo = L.memoOut; });
+    cfg.lifts.forEach((L, i) => { L.name = u.lifts[i].name; u.lifts[i].scheme = L.schemeText; u.lifts[i].memo = L.memoOut; });
     return cfg;
   }
 
+  const back = (d, days) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - days, d.getHours());
   // Works out every week and keeps what each open week looks like, so that it stays as it was once it is finished.
   function compute(state, today) {
     const cfg = cfgOf(state, today || new Date());
     const data = {weeks: state.weeks};
     const meta = weeksMeta_(cfg, data, cfg.today);
+    // The program lay still for a while: the weeks before that keep the dates they really had.
+    (state.setup.gaps || []).forEach(g => meta.forEach(m => { if (m.n < g.n && m.start) { m.start = back(m.start, g.d); m.end = back(m.end, g.d); } }));
     const sim = simulate_(cfg, meta, data);
+    lastTimes(cfg, meta, sim);
     const weeks = {};
     meta.forEach(m => {
       const wk = sim.weeks[m.n], old = state.weeks[m.n];
@@ -40,8 +46,8 @@ const Core = (() => {
         w.dayShown[day.d] = true;
         if (day.cardio) {
           const c = day.cardioLog || blank();
-          w.cardio[day.d] = Object.assign(blank(), {kg: c.kg, reps: c.reps, note: c.note, logged: !!c.logged,
-            lastShown: day.cardioLast ? {kg: day.cardioLast.kg, reps: day.cardioLast.reps, note: day.cardioLast.note} : null});
+          w.cardio[day.d] = Object.assign(blank(), {kg: c.kg, reps: c.reps, note: c.note, at: c.at, logged: !!c.logged,
+            lastShown: day.cardioLast ? {kg: day.cardioLast.kg, reps: day.cardioLast.reps, note: day.cardioLast.note} : null}, c.c ? {c: c.c} : null);
         }
         day.slots.forEach(s => {
           const len = Math.max(s.p.sets.length, lastLogged(s.logs) + 1), logs = [];
@@ -55,6 +61,16 @@ const Core = (() => {
     Object.keys(state.weeks).forEach(n => { if (!weeks[n]) weeks[n] = state.weeks[n]; });
     state.weeks = weeks;
     return {cfg: cfg, meta: meta, sim: sim, current: currentWeek_(meta)};
+  }
+  // 'Last time' is the last time you did the exercise, also when that was another one of the same name.
+  function lastTimes(cfg, meta, sim) {
+    if (!Object.keys(cfg.twins).length) return;
+    const seen = {}, key = s => { const L = cfg.byId[s.id], k = str_(L ? L.name : s.id.replace(/^~/, '')).toLowerCase(); return cfg.twins[k] ? k : ''; };
+    Object.keys(cfg.twins).forEach(k => cfg.twins[k].forEach(id => { const c = parseJSON_(cfg.byId[id].carry, null); if (!seen[k] && c && c.last && c.last.length) seen[k] = c.last[c.last.length - 1]; }));
+    meta.forEach(m => { const wk = sim.weeks[m.n]; wk.days.forEach(day => {
+      if (!wk.locked) day.slots.forEach(s => { const k = key(s); if (k && seen[k]) s.last = seen[k]; });
+      day.slots.forEach(s => { const k = key(s); if (k && hasLog(s.logs)) seen[k] = s.logs; });
+    }); });
   }
   const hasLog = logs => (logs || []).some(l => l && (isNum_(l.kg) || isNum_(l.reps)));
   function lastLogged(logs) { let k = -1; (logs || []).forEach((l, i) => { if (l && (isNum_(l.kg) || isNum_(l.reps) || str_(l.note) !== '')) k = i; }); return k; }
@@ -72,7 +88,9 @@ const Core = (() => {
     if (!checkKg(log.kg)) return no('Weight must be a number of kg from 0 to 1000.');
     if (!checkReps(log.reps)) return no('Reps must be a whole number.');
     while (s.logs.length <= i) s.logs.push(blank());
-    s.logs[i] = {kg: log.kg, reps: log.reps, note: str_(log.note)};
+    const was = s.logs[i].c;
+    s.logs[i] = {kg: log.kg, reps: log.reps, note: str_(log.note), at: Date.now()};      // at: when two devices changed the same set, the later one counts
+    if (was && was.endsWith('>' + s.id)) s.logs[i].c = was;      // c: a set that came along in a copy; it counts where it was done
     s.logged = hasLog(s.logs);
     return yes();
   }
@@ -81,7 +99,7 @@ const Core = (() => {
     if (!w || !w.cardio[d]) return no('There is no cardio on this day.');
     const ok = v => v === '' || (isNum_(v) && isFinite(v) && v >= 0 && v <= 1000);
     if (!ok(log.kg) || !ok(log.reps)) return no('Minutes and km must be numbers.');
-    Object.assign(w.cardio[d], {kg: log.kg, reps: log.reps, note: str_(log.note)});
+    Object.assign(w.cardio[d], {kg: log.kg, reps: log.reps, note: str_(log.note), at: Date.now()});
     w.cardio[d].logged = str_(log.kg) !== '' || str_(log.reps) !== '' || str_(log.note) !== '';
     return yes();
   }
@@ -145,7 +163,7 @@ const Core = (() => {
     let x;
     try { x = JSON.parse(text); } catch (e) { return no('This file is not a training backup.'); }
     if (!x || x.app !== APP_ID || !x.setup || !Array.isArray(x.setup.lifts) || !Array.isArray(x.setup.grid)) return no('This file is not a training backup.');
-    if (x.v > 2) return no('This backup comes from a newer version of the app. Update the app first.');
+    if (x.v > 3) return no('This backup comes from a newer version of the app. Update the app first.');
     if (!x.weeks || typeof x.weeks !== 'object') x.weeks = {};
     try { Core.normal(x); compute(clone_(x)); } catch (e) { return no('This backup is damaged and was not opened.'); }
     return yes({state: x});
